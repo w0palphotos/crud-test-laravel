@@ -23,6 +23,7 @@ return [
     */
 
     'accepted' => 'Kolom :attribute harus disetujui.',
+    'turnstile' => 'Verifikasi manusia gagal. Muat ulang halaman dan coba lagi.',
     'accepted_if' => 'Kolom :attribute harus disetujui ketika :other bernilai :value.',
     'active_url' => 'Kolom :attribute harus berupa URL yang valid.',
     'after' => 'Kolom :attribute harus berupa tanggal setelah :date.',

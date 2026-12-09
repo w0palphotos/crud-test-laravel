@@ -5,8 +5,10 @@
     managers and assistive technology are most sensitive to the markup.
 
     That is also why app.js is not loaded here. The Inertia entry point mounts
-    into an #app element this page does not have, and nothing on this page needs
-    JavaScript at all, so it takes the stylesheet and stops there.
+    into an #app element this page does not have, so it takes the stylesheet and
+    stops there. The one exception is Turnstile: when a site key is configured
+    this page loads Cloudflare's small script, and the widget needs JavaScript.
+    With no key, the page is still plain HTML and works with scripts disabled.
 --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -19,6 +21,10 @@
         @fonts
 
         @vite('resources/css/app.css')
+
+        @if (config('services.turnstile.site_key') && config('services.turnstile.secret_key'))
+            <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+        @endif
     </head>
     <body class="flex min-h-screen items-center justify-center bg-neutral-50 px-4 text-neutral-900 antialiased">
         <div class="w-full max-w-sm">
@@ -69,6 +75,15 @@
                            class="size-4 rounded border-neutral-300">
                     Tetap masuk
                 </label>
+
+                @if (config('services.turnstile.site_key') && config('services.turnstile.secret_key'))
+                    <div>
+                        <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}"></div>
+                        @error('cf-turnstile-response')
+                            <p class="mt-1.5 text-sm text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @endif
 
                 <button type="submit" class="w-full rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white hover:bg-neutral-700">
                     Masuk
