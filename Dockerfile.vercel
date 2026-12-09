@@ -78,10 +78,14 @@ RUN setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
 # limit, so the limiter is still read from AppServiceProvider at request time.
 # It is the whole point of the exercise — a cold start reads a route table from
 # disk instead of parsing every file under routes/ again.
+# Logs go to stderr for container output and to the database for /admin/logs.
+# The database handler uses the app's DB connection, so it works when the
+# container filesystem is read-only or recycled.
 ENV PORT=80 \
     APP_ENV=production \
     APP_DEBUG=false \
-    LOG_CHANNEL=stderr \
+    LOG_CHANNEL=stack \
+    LOG_STACK=stderr,database \
     QUEUE_CONNECTION=sync
 
 USER www-data
