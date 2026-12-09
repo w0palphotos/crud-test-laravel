@@ -26,6 +26,8 @@ asli di repositori ini, dan setiap perintah telah dijalankan di lingkungan ini.
 | [13. Verifikasi database SQLite](13-database-verification.md) | Verifikasi integritas, relasi, dan keunikan hanya-baca untuk database lokal |
 | [14. Diagram database](14-database-diagram.md) | Penjelasan tabel demi tabel, diagram relasi, kardinalitas, dan perilaku delete |
 | [15. Migrasi JS-ke-PHP](js-to-php-migration/15-js-to-php-migration.md) | Perilaku reporting-app yang di-port, perbedaan yang disengaja, dan kesenjangan tersisa |
+| [16. Deploy ke Dokploy](16-dokploy-setup.md) | Riwayat dan ulang-setup: Turnstile, image stage, Postgres lokal, domain, tunnel, registry, rollback |
+| [Debugging](debugging/README.md) | Peta sistem, indeks gejala, dan command verifikasi untuk AI/operator saat sesuatu rusak |
 
 ## Mana yang dibaca berikutnya
 

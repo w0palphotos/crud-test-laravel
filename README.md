@@ -111,6 +111,8 @@ dimulai dari bagian yang menjebak bukan dari pemasaran framework.
 | [13. SQLite database verification](docs/13-database-verification.md) | Verifikasi integritas, relasi, dan keunikan hanya-baca untuk database lokal |
 | [14. Database diagram](docs/14-database-diagram.md) | Primary key, foreign key, kardinalitas relasi, dan perilaku delete |
 | [15. JS-to-PHP migration](docs/js-to-php-migration/15-js-to-php-migration.md) | Perilaku reporting-app yang di-port, perbedaan yang disengaja, dan kesenjangan tersisa |
+| [16. Deploying to Dokploy](docs/16-dokploy-setup.md) | Turnstile, build stage, local Postgres, domain, tunnel, registry, rollback, and the errors we hit |
+| [Debugging index](docs/debugging/README.md) | System map, symptom index, and verified commands for an AI or operator diagnosing failures |
 
 ## Status deployment dan keterbatasan yang diketahui
 
