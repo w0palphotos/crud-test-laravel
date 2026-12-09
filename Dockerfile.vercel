@@ -47,11 +47,13 @@ RUN mkdir -p \
     && composer dump-autoload --no-dev --classmap-authoritative \
     && php artisan route:cache --no-ansi
 
-FROM base AS runtime
+FROM base AS staging
 
 COPY --from=dependencies --chown=www-data:www-data /app /app
 COPY --from=assets --chown=www-data:www-data /app/public/build /app/public/build
 COPY --chown=www-data:www-data docker/Caddyfile /etc/frankenphp/Caddyfile
+COPY --chown=www-data:www-data docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
 
 # Compiled Blade, here rather than in the stage above because it has to be after
 # the Vite build: `@vite` resolves the manifest, and a compile before the assets
@@ -85,3 +87,9 @@ ENV PORT=80 \
 USER www-data
 
 CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+
+# Dokploy builds --target staging; Vercel takes the last stage, which inherits
+# the same image. One Dockerfile, two build targets.
+FROM staging AS runtime
