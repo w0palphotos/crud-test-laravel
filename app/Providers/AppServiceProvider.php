@@ -22,6 +22,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Opcodes\LogViewer\Facades\LogViewer;
@@ -67,6 +68,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The public origin is HTTPS, but Cloudflare Tunnel and Traefik reach
+        // FrankenPHP over plain HTTP. Laravel takes the scheme from the request,
+        // not from APP_URL, so route() would hand Inertia http:// URLs and the
+        // browser would block them as mixed content. Tests run as "testing".
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         // The assistant calls a metered external API on every request, so it gets
         // its own limit keyed on the account rather than the address. The built-in
         // throttle keys on the address for guests, and deployed behind Vercel
