@@ -221,6 +221,23 @@ docker exec "$cid" php -r 'require "vendor/autoload.php"; $app = require "bootst
 
 The administrator then signs in at `/login` and creates ordinary accounts through `/register`, which is admin-only.
 
+### 9. Auto deploy
+
+The "On Push" setting alone does not deploy. This repo uses `.github/workflows/deploy.yml`: a push to `main` calls the Dokploy deploy URL, waits for `https://crud.w0pal.my.id/login`, and updates a **Dokploy** check. Add repository secrets `DOKPLOY_DEPLOY_URL` (from Dokploy → Deployments) and `APP_URL=https://crud.w0pal.my.id`. Point the Dokploy GitHub App webhook at `/api/health` so it does not deploy twice. Full details in [50. Auto deploy on push](debugging/50-auto-deploy.md).
+
+### 10. Demo chart data
+
+`DemoChartSeeder` adds a deterministic 12-month ledger (36 delivered sales, 8 products, 6 customers, 3 salespeople) with rising revenue from about 375jt to 705jt. It uses no Faker, so it runs in the production image, and it matches rows by natural key, so re-running adds nothing.
+
+Once the seeder is in the deployed image:
+
+```sh
+cid=$(docker ps -q -f name=testturnstyle-febe-wrepsl.1 | head -1)
+docker exec "$cid" php artisan db:seed --class=DemoChartSeeder --force --no-interaction
+```
+
+Verified result: `sales=36 items=36 products=8 customers=6`, 12 monthly points, first `375000000.00`, last `705000000.00`. Do not use `SalesDeskSeeder` for this — it deletes and replaces the catalogue and ledger, and needs Faker which is absent from the production image.
+
 ## Rollback and GHCR registry
 
 Dokploy has two rollback modes:

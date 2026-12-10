@@ -1,0 +1,66 @@
+name: Dokploy deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start check
+        uses: actions/github-script@v7
+        id: check
+        with:
+          script: |
+            const { data } = await github.rest.checks.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              name: 'Dokploy',
+              head_sha: context.sha,
+              status: 'in_progress',
+              details_url: '${{ secrets.APP_URL }}',
+              output: {
+                title: 'Deploying to Dokploy',
+                summary: 'Triggering the deploy and waiting for the public endpoint.',
+              },
+            })
+            core.setOutput('id', data.id)
+
+      - name: Trigger Dokploy
+        env:
+          DOKPLOY_DEPLOY_URL: ${{ secrets.DOKPLOY_DEPLOY_URL }}
+        run: |
+          test -n "$DOKPLOY_DEPLOY_URL" || { echo "DOKPLOY_DEPLOY_URL secret is missing"; exit 1; }
+          curl -fsSL -X POST \
+            -H 'Content-Type: application/json' \
+            -H 'X-GitHub-Event: push' \
+            -d "{\"ref\":\"refs/heads/${GITHUB_REF_NAME}\",\"repository\":{\"name\":\"${GITHUB_REPOSITORY#*/}\"},\"head_commit\":{\"id\":\"${GITHUB_SHA}\"}}" \
+            "$DOKPLOY_DEPLOY_URL"
+
+      - name: Verify public app
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+        run: curl -fsS --retry 20 --retry-delay 3 --retry-all-errors "$APP_URL/login" > /dev/null
+
+      - name: Finish check
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const conclusion = '${{ job.status }}' === 'success' ? 'success' : 'failure'
+            await github.rest.checks.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              check_run_id: Number('${{ steps.check.outputs.id }}'),
+              status: 'completed',
+              conclusion,
+              output: {
+                title: conclusion === 'success' ? 'Deployed' : 'Deploy failed',
+                summary: 'Deployed via Dokploy and verified the public endpoint.',
+              },
+            })
