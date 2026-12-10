@@ -23,7 +23,7 @@ jobs:
               name: 'Dokploy',
               head_sha: context.sha,
               status: 'in_progress',
-              details_url: '${{ secrets.APP_URL }}',
+              details_url: 'https://crud.w0pal.my.id',
               output: {
                 title: 'Deploying to Dokploy',
                 summary: 'Triggering the deploy and waiting for the public endpoint.',
