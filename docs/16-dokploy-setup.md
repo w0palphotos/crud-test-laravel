@@ -223,7 +223,7 @@ The administrator then signs in at `/login` and creates ordinary accounts throug
 
 ### 9. Auto deploy
 
-The "On Push" setting alone does not deploy. This repo uses `.github/workflows/deploy.yml`: a push to `main` calls the Dokploy deploy URL, waits for `https://crud.w0pal.my.id/login`, and updates a **Dokploy** check. Add repository secrets `DOKPLOY_DEPLOY_URL` (from Dokploy → Deployments) and `APP_URL=https://crud.w0pal.my.id`. Point the Dokploy GitHub App webhook at `/api/health` so it does not deploy twice. Full details in [50. Auto deploy on push](debugging/50-auto-deploy.md).
+The "On Push" setting alone does not deploy. This repo uses `.github/workflows/deploy.yml`: a push to `main` POSTs the Dokploy webhook URL with `x-github-event: push`, waits for `https://crud.w0pal.my.id/api/documentation` to return `302`, and updates a **Dokploy** check. Add repository secret `DOKPLOY_WEBHOOK_URL` (from Dokploy → Deployments) and `APP_URL=https://crud.w0pal.my.id`. Point the Dokploy GitHub App webhook at `/api/health` so it does not deploy twice. Full details in [50. Auto deploy on push](debugging/50-auto-deploy.md).
 
 ### 10. Demo chart data
 
