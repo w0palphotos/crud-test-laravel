@@ -60,4 +60,27 @@ class ApiDocumentationGateTest extends TestCase
 
         $this->get('/api/documentation')->assertOk();
     }
+
+    public function test_the_turnstile_widget_is_inside_the_submitting_form(): void
+    {
+        $dom = new \DOMDocument();
+        libxml_use_internal_errors(true);
+        $dom->loadHTML($this->get('/api/documentation/entry')->getContent());
+        libxml_clear_errors();
+
+        $xpath = new \DOMXPath($dom);
+
+        $this->assertSame(
+            1,
+            $xpath->query('//form[.//div[contains(concat(" ", normalize-space(@class), " "), " cf-turnstile ")]]')->length
+        );
+        $this->assertSame(
+            1,
+            $xpath->query('//form[.//div[contains(concat(" ", normalize-space(@class), " "), " cf-turnstile ") and @data-action="api-documentation"]]')->length
+        );
+        $this->assertSame(
+            1,
+            $xpath->query('//form[.//button[contains(normalize-space(.), "Buka Dokumentasi API")]]')->length
+        );
+    }
 }

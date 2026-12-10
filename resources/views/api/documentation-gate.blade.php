@@ -21,23 +21,28 @@
     <h1>Dokumentasi API</h1>
     <p>Selesaikan verifikasi manusia di bawah untuk membuka Swagger UI dan spesifikasi API.</p>
 
-    @if (config('services.turnstile.site_key') && config('services.turnstile.secret_key'))
-        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-        <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-action="api-documentation"></div>
-    @else
-        <p>Konfigurasi Turnstile belum diatur, sehingga dokumentasi API tidak dapat dibuka.</p>
-    @endif
-
-    @error('cf-turnstile-response')
-        <p class="error">{{ $message }}</p>
-    @enderror
-
     <form method="POST" action="{{ route('api.documentation.verify') }}">
         @csrf
+
+        @if (config('services.turnstile.site_key') && config('services.turnstile.secret_key'))
+            <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+            <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-action="api-documentation"></div>
+        @endif
+
+        @error('cf-turnstile-response')
+            <p class="error">{{ $message }}</p>
+        @enderror
+
         <button type="submit" style="width:100%;margin-top:1rem;padding:.65rem 1rem;border:0;border-radius:8px;background:#171717;color:white;font-weight:600;cursor:pointer;">
             Buka Dokumentasi API
         </button>
     </form>
+
+    @unless (config('services.turnstile.site_key') && config('services.turnstile.secret_key'))
+        <p class="muted" style="margin-top:1rem;">
+            Konfigurasi Turnstile belum diatur, sehingga dokumentasi API tidak dapat dibuka.
+        </p>
+    @endunless
 
     <p class="muted" style="margin-top:1rem;">Verifikasi berlaku sekitar 30 menit.</p>
 </div>
