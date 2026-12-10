@@ -26,6 +26,11 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /docs/test-md/
+/tests/e2e/results/
+/tests/e2e/reports/
+/playwright-report/
+/test-results/
+/blob-report/
 .vercel
 .agents
 opencode.json
