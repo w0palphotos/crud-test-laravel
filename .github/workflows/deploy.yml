@@ -31,6 +31,32 @@ jobs:
             })
             core.setOutput('id', data.id)
 
+      - name: Check DOKPLOY_API_KEY fingerprint
+        env:
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+        run: |
+          test -n "$DOKPLOY_API_KEY" || { echo "DOKPLOY_API_KEY secret is missing"; exit 1; }
+          printf 'key_fingerprint='
+          printf '%s' "$DOKPLOY_API_KEY" \
+            | openssl dgst -sha256 -binary \
+            | openssl base64 -A \
+            | tr '+/' '-_' \
+            | tr -d '='
+          printf '\nkey_length=%s\n' "${#DOKPLOY_API_KEY}"
+
+      - name: Check Dokploy API auth
+        env:
+          DOKPLOY_API_URL: ${{ secrets.DOKPLOY_API_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+        run: |
+          test -n "$DOKPLOY_API_URL" || { echo "DOKPLOY_API_URL secret is missing"; exit 1; }
+          test -n "$DOKPLOY_API_KEY" || { echo "DOKPLOY_API_KEY secret is missing"; exit 1; }
+          code=$(curl -sS -o /tmp/dokploy-project.json -w '%{http_code}' \
+            "$DOKPLOY_API_URL/api/project.all" \
+            -H "x-api-key: ***")
+          echo "project.all HTTP $code"
+          head -c 1000 /tmp/dokploy-project.json; echo
+
       - name: Trigger Dokploy
         env:
           DOKPLOY_API_URL: ${{ secrets.DOKPLOY_API_URL }}
@@ -40,11 +66,21 @@ jobs:
           test -n "$DOKPLOY_API_URL" || { echo "DOKPLOY_API_URL secret is missing"; exit 1; }
           test -n "$DOKPLOY_API_KEY" || { echo "DOKPLOY_API_KEY secret is missing"; exit 1; }
           test -n "$DOKPLOY_APP_ID" || { echo "DOKPLOY_APP_ID secret is missing"; exit 1; }
-          curl -fsS -X POST "$DOKPLOY_API_URL/api/application.deploy" \
+          set +e
+          response=$(curl -sS -w '\n%{http_code}' \
+            -X POST "$DOKPLOY_API_URL/api/application.deploy" \
             -H "x-api-key: ***" \
             -H 'Accept: application/json' \
             -H 'Content-Type: application/json' \
-            -d "{\"applicationId\":\"$DOKPLOY_APP_ID\"}"
+            -d "{\"applicationId\":\"$DOKPLOY_APP_ID\"}")
+          curl_status=$?
+          set -e
+          echo "curl_exit=$curl_status"
+          code=$(printf '%s' "$response" | tail -n 1)
+          body=$(printf '%s' "$response" | sed '$d')
+          echo "Dokploy HTTP $code"
+          printf '%s\n' "$body"
+          test "$code" = "200" -o "$code" = "204"
 
       - name: Verify public app
         env:
