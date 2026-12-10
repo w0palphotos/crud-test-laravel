@@ -61,6 +61,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => EnsureAdmin::class,
             'can.write' => EnsureCanWrite::class,
+            'turnstile.docs' => \App\Http\Middleware\EnsureApiDocumentationTurnstile::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

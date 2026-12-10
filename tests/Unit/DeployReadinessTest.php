@@ -55,7 +55,13 @@ class DeployReadinessTest extends TestCase
         $registered = collect(Route::getRoutes()->getRoutes())
             ->filter(fn ($route): bool => str_starts_with($route->uri(), 'api/'))
             ->filter(fn ($route): bool => str_starts_with($route->getActionName(), 'App\\'))
-            ->map(fn ($route): string => '/'.trim($route->uri(), '/'))
+            // The Turnstile gate is a web UI route, not an API operation. It is
+            // intentionally outside the OpenAPI surface; excluding it here keeps
+            // the readiness check about the API contract rather than the gate.
+            ->reject(fn ($route): bool => in_array('/'.trim($route->uri, '/'), [
+                '/api/documentation/entry',
+            ], true))
+            ->map(fn ($route): string => '/'.trim($route->uri, '/'))
             ->unique()
             ->sort()
             ->values()

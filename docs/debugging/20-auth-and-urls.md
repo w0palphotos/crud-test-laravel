@@ -20,6 +20,12 @@ Rules that matter when debugging:
 - Bad credentials short-circuit before any Cloudflare call.
 - Cloudflare's dummy keys return `hostname: example.com`, so they fail this app's hostname check on a real domain. Use real widget keys with `crud.w0pal.my.id` allowed.
 
+### API documentation gate
+
+`/api/documentation` (Swagger UI) and `/docs` (the JSON spec) redirect to `/api/documentation/entry` until a fresh Turnstile token is verified. The gate uses the same `api-documentation` action, checks the hostname, and stores a 30-minute `api_docs_until` session marker. The gate itself is a web route so it has CSRF/session; the protected L5-Swagger routes use `web` + `turnstile.docs`.
+
+This gates the documentation and spec, not the API endpoints. The API still uses Sanctum bearer tokens. `/api/auth/token` remains a separate credential-based route and is not covered by this widget.
+
 ## Mixed content and generated URLs
 
 Symptom: page loaded over HTTPS, but XHR goes to `http://crud.w0pal.my.id/account` and the browser blocks it.

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\LogBrowserController;
 use App\Http\Controllers\Web\AccountController;
+use App\Http\Controllers\Web\ApiDocumentationGateController;
 use App\Http\Controllers\Web\AssistantController;
 use App\Http\Controllers\Web\CustomerController;
 use App\Http\Controllers\Web\DashboardController;
@@ -34,6 +35,15 @@ use Illuminate\Support\Facades\Route;
  * serialising the whole route table — see HomeController.
  */
 Route::get('/', HomeController::class)->name('home');
+
+// Gate for the Swagger UI and its spec. The gate itself is a web route so it
+// gets a session and CSRF; the protected L5-Swagger routes redirect here until
+// a fresh Turnstile token is verified and api_docs_until is set.
+Route::get('/api/documentation/entry', [ApiDocumentationGateController::class, 'show'])
+    ->name('api.documentation.entry');
+Route::post('/api/documentation/entry', [ApiDocumentationGateController::class, 'verify'])
+    ->middleware('throttle:10,1')
+    ->name('api.documentation.verify');
 
 // Direct links to uploaded files: redirect to the storage bucket's URL.
 Route::get('/uploads/{path}', [UploadController::class, 'show'])

@@ -79,9 +79,9 @@ return [
              * limiter rather than raising this number, or the same cost returns.
              */
             'middleware' => [
-                'api' => [],
+                'api' => ['web', 'turnstile.docs'],
                 'asset' => [],
-                'docs' => [],
+                'docs' => ['web', 'turnstile.docs'],
                 'oauth2_callback' => [],
             ],
 

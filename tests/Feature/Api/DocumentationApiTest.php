@@ -9,7 +9,9 @@ class DocumentationApiTest extends TestCase
 {
     public function test_the_spec_route_serves_the_committed_specification(): void
     {
-        $response = $this->getJson('/docs')->assertOk();
+        $response = $this->withSession([
+            'api_docs_until' => now()->addMinutes(10)->getTimestamp(),
+        ])->getJson('/docs')->assertOk();
 
         $this->assertSame(
             file_get_contents(storage_path('api-docs/api-docs.json')),
@@ -59,8 +61,16 @@ class DocumentationApiTest extends TestCase
         );
     }
 
-    public function test_the_documentation_page_is_served(): void
+    public function test_the_documentation_page_is_gated_without_a_fresh_turnstile_session(): void
     {
-        $this->get('/api/documentation')->assertOk();
+        $this->get('/api/documentation')->assertRedirect('/api/documentation/entry');
+        $this->get('/docs')->assertRedirect('/api/documentation/entry');
+    }
+
+    public function test_the_documentation_page_is_served_with_a_fresh_turnstile_session(): void
+    {
+        $this->withSession([
+            'api_docs_until' => now()->addMinutes(10)->getTimestamp(),
+        ])->get('/api/documentation')->assertOk();
     }
 }

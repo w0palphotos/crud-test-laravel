@@ -39,6 +39,8 @@ RUN composer install \
     --prefer-dist
 
 COPY . .
+RUN mkdir -p /app/vendor/swagger-api/swagger-ui/dist
+COPY --from=assets /app/node_modules/swagger-ui-dist/. /app/vendor/swagger-api/swagger-ui/dist/
 RUN mkdir -p \
         storage/framework/cache \
         storage/framework/sessions \

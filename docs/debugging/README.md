@@ -38,6 +38,9 @@ Start here when the deployed app, auth, or tests misbehave. Every claim below wa
 | [20. Auth and URLs](20-auth-and-urls.md) | Turnstile, mixed content, login/admin questions, route URL scheme |
 | [30. Verification commands](30-verification-commands.md) | You need the exact commands and expected results |
 | [40. Error notifications and storage](40-error-notifications-and-storage.md) | Slack removal, database error logs, `NoSuchBucket` and image disk choice |
+| [50. Auto deploy on push](50-auto-deploy.md) | Why commits did not deploy, Actions vs webhook, secrets and verification |
+| [60. Turnstile E2E with Playwright](60-turnstile-e2e.md) | Browser-level widget/token test, evidence, trace, video and report server |
+| [61. Turnstile PHPUnit coverage](61-turnstile-phpunit.md) | Server-side scenarios, what the fake proves, and what it does not |
 
 ## Symptom index
 
@@ -51,7 +54,9 @@ Start here when the deployed app, auth, or tests misbehave. Every claim below wa
 | Env correct in UI, wrong in service | 10 |
 | Mixed Content XHR to `http://` | 20 |
 | Turnstile widget or token failure | 20 |
+| Turnstile server-side test failing | 61 |
 | Admin account or password question | 20 |
 | "What command proves this?" | 30 |
 | Slack notification or where fatal errors are stored | 40 |
 | `Bucket tidak ada di project ini` / AWS upload error | 40 |
+| Push to `main` does not deploy | 50 |
