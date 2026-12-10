@@ -33,19 +33,28 @@ jobs:
 
       - name: Trigger Dokploy
         env:
-          DOKPLOY_DEPLOY_URL: ${{ secrets.DOKPLOY_DEPLOY_URL }}
+          DOKPLOY_API_URL: ${{ secrets.DOKPLOY_API_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          DOKPLOY_APP_ID: ${{ secrets.DOKPLOY_APP_ID }}
         run: |
-          test -n "$DOKPLOY_DEPLOY_URL" || { echo "DOKPLOY_DEPLOY_URL secret is missing"; exit 1; }
-          curl -fsSL -X POST \
+          test -n "$DOKPLOY_API_URL" || { echo "DOKPLOY_API_URL secret is missing"; exit 1; }
+          test -n "$DOKPLOY_API_KEY" || { echo "DOKPLOY_API_KEY secret is missing"; exit 1; }
+          test -n "$DOKPLOY_APP_ID" || { echo "DOKPLOY_APP_ID secret is missing"; exit 1; }
+          curl -fsS -X POST "$DOKPLOY_API_URL/api/application.deploy" \
+            -H "x-api-key: ***" \
+            -H 'Accept: application/json' \
             -H 'Content-Type: application/json' \
-            -H 'X-GitHub-Event: push' \
-            -d "{\"ref\":\"refs/heads/${GITHUB_REF_NAME}\",\"repository\":{\"name\":\"${GITHUB_REPOSITORY#*/}\"},\"head_commit\":{\"id\":\"${GITHUB_SHA}\"}}" \
-            "$DOKPLOY_DEPLOY_URL"
+            -d "{\"applicationId\":\"$DOKPLOY_APP_ID\"}"
 
       - name: Verify public app
         env:
           APP_URL: ${{ secrets.APP_URL }}
-        run: curl -fsS --retry 20 --retry-delay 3 --retry-all-errors "$APP_URL/login" > /dev/null
+        run: |
+          curl -fsS --retry 20 --retry-delay 3 --retry-all-errors "$APP_URL/login" > /dev/null
+          code=$(curl -sS -o /dev/null -w '%{http_code}' \
+            --retry 20 --retry-delay 3 --retry-all-errors \
+            "$APP_URL/api/documentation")
+          test "$code" = "302"
 
       - name: Finish check
         if: always()
