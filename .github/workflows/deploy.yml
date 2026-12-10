@@ -52,7 +52,7 @@ jobs:
         run: |
           test -n "$DOKPLOY_API_URL" || { echo "DOKPLOY_API_URL secret is missing"; exit 1; }
           test -n "$DOKPLOY_API_KEY" || { echo "DOKPLOY_API_KEY secret is missing"; exit 1; }
-          code=$(curl -sS -o /tmp/dokploy-project.json -w '%{http_code}' \
+          code=$(curl -4 -sS -o /tmp/dokploy-project.json -w '%{http_code}' \
             "$DOKPLOY_API_URL/api/project.all" \
             -H "x-api-key: ***")
           echo "project.all HTTP $code"
@@ -68,7 +68,7 @@ jobs:
           test -n "$DOKPLOY_API_KEY" || { echo "DOKPLOY_API_KEY secret is missing"; exit 1; }
           test -n "$DOKPLOY_APP_ID" || { echo "DOKPLOY_APP_ID secret is missing"; exit 1; }
           set +e
-          response=$(curl -sS -w '\n%{http_code}' \
+          response=$(curl -4 -sS -w '\n%{http_code}' \
             -X POST "$DOKPLOY_API_URL/api/application.deploy" \
             -H "x-api-key: ***" \
             -H 'Accept: application/json' \
