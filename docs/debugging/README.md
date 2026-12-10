@@ -42,6 +42,7 @@ Start here when the deployed app, auth, or tests misbehave. Every claim below wa
 | [60. Turnstile E2E with Playwright](60-turnstile-e2e.md) | Browser-level widget/token test, evidence, trace, video and report server |
 | [61. Turnstile PHPUnit coverage](61-turnstile-phpunit.md) | Server-side scenarios, what the fake proves, and what it does not |
 | [70. Dokploy webhook deploy](70-dokploy-webhook-deploy.md) | `401` on `/api/application.deploy`, webhook `301 Branch Not Match`, and the working webhook trigger |
+| [71. Turnstile gate form](71-turnstile-gate-form.md) | The gate loop caused by the Turnstile widget sitting outside the POST form |
 
 ## Symptom index
 
